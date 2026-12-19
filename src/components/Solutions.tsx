@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowUpRight } from "lucide-react";
-import { solutions, solutionsIntro, type Solution } from "@/data/solutions";
+import { useSiteContent } from "./SiteContentProvider";
+import { type Solution } from "@/data/solutions";
 import RevealSection from "./RevealSection";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
@@ -41,10 +43,9 @@ function SolutionTile({
       >
         <div className={`theme-dark relative ${layout.frame} overflow-hidden bg-ink-3`}>
           <Image
-            src={solution.image.src}
+            {...imageSource(solution.image)}
             alt={solution.image.alt}
             fill
-            placeholder="blur"
             sizes={layout.sizes}
             className="object-cover transition-transform duration-[1800ms] ease-[var(--ease-cine)] group-hover:scale-[1.07] group-focus-visible:scale-[1.07]"
           />
@@ -87,6 +88,7 @@ function SolutionTile({
 }
 
 export default function Solutions() {
+  const { solutions, solutionsIntro } = useSiteContent();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
@@ -110,7 +112,7 @@ export default function Solutions() {
 
         <div className="mt-20 grid gap-6 sm:gap-8 lg:mt-28 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-0">
           {solutions.map((s, i) => (
-            <SolutionTile key={s.id} solution={s} layout={LAYOUT[i]} onOpen={() => setOpenIndex(i)} />
+            <SolutionTile key={s.id} solution={s} layout={LAYOUT[i % LAYOUT.length]} onOpen={() => setOpenIndex(i)} />
           ))}
         </div>
       </div>

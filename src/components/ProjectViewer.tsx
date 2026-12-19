@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { projects, projectsIntro } from "@/data/projects";
+import { useSiteContent } from "./SiteContentProvider";
 import { useContact } from "./ContactProvider";
 import Overlay, { cineEase } from "./Overlay";
 
@@ -17,6 +18,7 @@ export default function ProjectViewer({
   onChange: (i: number) => void;
   onClose: () => void;
 }) {
+  const { projects, projectsIntro } = useSiteContent();
   const { open: openContact } = useContact();
   const [shown, setShown] = useState(index);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -52,10 +54,9 @@ export default function ProjectViewer({
                   transition={{ duration: 1.8, ease: cineEase }}
                 >
                   <Image
-                    src={project.image.src}
+                    {...imageSource(project.image)}
                     alt={project.image.alt}
                     fill
-                    placeholder="blur"
                     sizes="100vw"
                     style={{ objectPosition: project.image.focus }}
                     className="object-cover"
@@ -148,7 +149,7 @@ export default function ProjectViewer({
                     className="group block w-full text-left"
                   >
                     <div className={`relative aspect-[16/10] overflow-hidden transition-opacity duration-500 ${i === shown ? "opacity-100" : "opacity-45 group-hover:opacity-80"}`}>
-                      <Image src={p.image.src} alt="" fill sizes="30vw" className="object-cover" />
+                      <Image {...imageSource(p.image)} alt="" fill sizes="30vw" className="object-cover" />
                     </div>
                     <p className={`mt-3 hidden text-[12px] sm:block ${i === shown ? "text-bone" : "text-stone"}`}>
                       {p.title}

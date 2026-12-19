@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowUpRight } from "lucide-react";
-import { audience } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 import RevealSection from "./RevealSection";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
 import { useContact } from "./ContactProvider";
 
 export default function Audience() {
+  const { audience } = useSiteContent();
   const [active, setActive] = useState(0);
   const { open: openContact } = useContact();
 
@@ -61,7 +63,7 @@ export default function Audience() {
                             <span className="mt-4 block max-w-md text-[15px] leading-[1.8] text-stone">{g.body}</span>
                             {/* Mobile image */}
                             <span className="relative mt-6 block aspect-[16/10] overflow-hidden lg:hidden">
-                              <Image src={g.image.src} alt={g.image.alt} fill placeholder="blur" sizes="100vw" className="object-cover" />
+                              <Image {...imageSource(g.image)} alt={g.image.alt} fill sizes="100vw" className="object-cover" />
                             </span>
                           </span>
                         </span>
@@ -98,11 +100,10 @@ export default function Audience() {
                   {audience.groups.map((g, i) => (
                     <Image
                       key={g.title}
-                      src={g.image.src}
+                      {...imageSource(g.image)}
                       alt={i === active ? g.image.alt : ""}
                       aria-hidden={i !== active}
                       fill
-                      placeholder="blur"
                       sizes="33vw"
                       className={`object-cover transition-all duration-[1400ms] ease-[var(--ease-cine)] ${
                         i === active ? "scale-100 opacity-100" : "scale-110 opacity-0"

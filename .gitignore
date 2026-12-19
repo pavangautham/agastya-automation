@@ -42,3 +42,9 @@ next-env.d.ts
 
 # local Claude Code tooling
 /.claude/
+
+# CMS local data
+/media/
+*.db
+*.db-*
+!.env.example

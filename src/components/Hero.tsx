@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { hero } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 import Emphasis from "./Emphasis";
 import { EASE, gsap, MOTION_OK, SplitText, useGSAP } from "@/lib/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -20,6 +21,7 @@ const SCENES = [
 ] as const;
 
 export default function Hero() {
+  const { hero } = useSiteContent();
   const root = useRef<HTMLElement>(null);
   const [sceneIndex, setSceneIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -89,11 +91,10 @@ export default function Hero() {
           style={{ filter: `brightness(${scene.bright}) saturate(${0.9 + scene.warmth})` }}
         >
           <Image
-            src={hero.image.src}
+            {...imageSource(hero.image)}
             alt={hero.image.alt}
             fill
             priority
-            placeholder="blur"
             sizes="100vw"
             className="object-cover object-[50%_60%]"
           />

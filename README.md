@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AGASTYA website
 
-## Getting Started
+Next.js 16 site with a Payload CMS admin panel at `/admin`.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env        # then set PAYLOAD_SECRET (openssl rand -hex 32)
+npm install
+npm run dev                 # http://localhost:3000 and http://localhost:3000/admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On a new database:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Open `/admin` and create the first account. It is always an **Admin**.
+2. On the dashboard, click **Load starter content** to copy the prototype's
+   text and photos into the CMS.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What editors can change (`/admin`)
 
-## Learn More
+| Section | Contents |
+|---|---|
+| Content → Homepage | Every homepage heading, paragraph, button label and section photo; optional hero video |
+| Content → Solutions | The four solutions (drag to reorder) |
+| Content → Projects | Projects; the first three marked **Featured** appear on the homepage |
+| Content → Media | All photos and videos; click a photo to set its focal point for cropping |
+| Enquiries | Messages from the contact form, with a status and internal notes |
+| Settings → Site settings | Brand, contact details, WhatsApp, social links, contact-form topics, theme |
+| Settings → Users | Admin accounts (Admins manage users; Editors edit content) |
 
-To learn more about Next.js, take a look at the following resources:
+Headings support `*asterisks*` for the italic bronze emphasis.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Saving in the admin refreshes the public site immediately. If the CMS is empty
+or unreachable, the site falls back to the prototype content in `src/data/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where things live
 
-## Deploy on Vercel
+- `src/payload.config.ts`: CMS config (database, collections, seed endpoint)
+- `src/payload/`: collections, globals, access rules, starter content
+- `src/lib/content.ts`: reads the CMS for the homepage (cached, tag `cms`)
+- `src/lib/submitEnquiry.ts`: contact form server action
+- `src/data/`: prototype content, used as starter content and fallback
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before going live
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Database:** set `DATABASE_URL` to a PostgreSQL URL (e.g. Neon) and generate
+  migrations (`npx payload migrate:create`). SQLite is for local development only.
+- **Media storage:** uploads are saved to `./media` locally. On Vercel, add a
+  storage adapter such as `@payloadcms/storage-vercel-blob`.
+- **Email:** enquiries are saved in the admin but not yet emailed (see the TODO
+  in `src/lib/submitEnquiry.ts`).
+- **Search engines:** remove the `robots` noindex in `src/app/(frontend)/layout.tsx`.

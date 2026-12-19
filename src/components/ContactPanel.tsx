@@ -3,23 +3,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, X } from "lucide-react";
-import { brand, contact, enquiryTopics } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 import { useDialog } from "@/hooks/useDialog";
+import { EMPTY_ENQUIRY, validateEnquiry, type EnquiryErrors, type EnquiryFields } from "@/lib/enquiry";
+import { submitEnquiry } from "@/lib/submitEnquiry";
 
-type Fields = { name: string; email: string; phone: string; topic: string; message: string };
-type Errors = Partial<Record<keyof Fields, string>>;
+type Fields = EnquiryFields;
+type Errors = EnquiryErrors;
 
-const EMPTY: Fields = { name: "", email: "", phone: "", topic: "", message: "" };
-
-function validate(f: Fields): Errors {
-  const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = "Please tell us your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Please enter a valid email address.";
-  if (f.phone.trim() && !/^[+()\d\s-]{7,}$/.test(f.phone.trim())) e.phone = "Please enter a valid phone number.";
-  if (!f.topic) e.topic = "Please choose an area of interest.";
-  if (f.message.trim().length < 10) e.message = "A sentence or two about your space helps us prepare.";
-  return e;
-}
+const EMPTY = EMPTY_ENQUIRY;
+const validate = validateEnquiry;
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -32,12 +25,15 @@ export default function ContactPanel({
   topic?: string;
   onClose: () => void;
 }) {
+  const { brand, contact, enquiryTopics } = useSiteContent();
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<keyof Fields, boolean>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
+  const [sendError, setSendError] = useState("");
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   useDialog(isOpen, onClose, panelRef);
 
@@ -57,7 +53,7 @@ export default function ContactPanel({
     setErrors(validate(fields));
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const found = validate(fields);
     setErrors(found);
@@ -68,8 +64,15 @@ export default function ContactPanel({
       return;
     }
     setStatus("sending");
-    // Prototype only — nothing is transmitted.
-    window.setTimeout(() => setStatus("success"), 900);
+    setSendError("");
+    const result = await submitEnquiry({ ...fields, website: honeypotRef.current?.value ?? "" });
+    if (result.ok) {
+      setStatus("success");
+      return;
+    }
+    setStatus("idle");
+    if (result.errors) setErrors(result.errors);
+    setSendError(result.message ?? "Please check the highlighted fields.");
   };
 
   const reset = () => {
@@ -77,6 +80,7 @@ export default function ContactPanel({
     setErrors({});
     setTouched({});
     setStatus("idle");
+    setSendError("");
   };
 
   const fieldClass = (key: keyof Fields) =>
@@ -162,6 +166,13 @@ export default function ContactPanel({
                     </p>
 
                     <form noValidate onSubmit={submit} className="mt-10 space-y-7">
+                      {/* Honeypot: hidden from people, often filled in by spam bots. */}
+                      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                        <label>
+                          Website
+                          <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+                        </label>
+                      </div>
                       <div className="relative">
                         <input
                           id="f-name"
@@ -281,10 +292,15 @@ export default function ContactPanel({
                             className="transition-transform duration-500 group-hover:translate-x-1"
                           />
                         </button>
-                        <p className="text-[11px] leading-relaxed text-stone/70 sm:max-w-[200px]">
-                          Prototype form — submissions are validated locally and not sent anywhere.
+                        <p className="text-[11px] leading-relaxed text-stone/70 sm:max-w-[220px]">
+                          We&apos;ll use your details only to respond to this enquiry.
                         </p>
                       </div>
+                      {sendError && (
+                        <p role="alert" className="text-[13px] text-err">
+                          {sendError}
+                        </p>
+                      )}
                     </form>
                   </motion.div>
                 ) : (
@@ -305,11 +321,7 @@ export default function ContactPanel({
                       <em className="text-bronze">{fields.name.split(" ")[0]}.</em>
                     </h2>
                     <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-stone">
-                      Your details passed validation. In the production website this enquiry would now be
-                      delivered to the Agastya team.
-                    </p>
-                    <p className="mt-6 inline-flex w-fit items-center gap-2 border border-line px-3 py-2 text-[11px] uppercase tracking-[0.2em] text-stone">
-                      Demo only · No message was sent
+                      We&apos;ve received your enquiry. The {brand.name} team will be in touch with you soon.
                     </p>
                     <div className="mt-12 flex flex-wrap gap-6">
                       <button type="button" onClick={reset} className="link-line text-[14px] text-bone">

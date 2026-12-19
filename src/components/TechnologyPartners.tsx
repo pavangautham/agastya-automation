@@ -1,4 +1,4 @@
-import { partners } from "@/data/site";
+import type { SiteContent } from "@/lib/content";
 import RevealSection from "./RevealSection";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
@@ -7,7 +7,7 @@ import Emphasis from "./Emphasis";
  * Placeholder partner wall. Each slot names a technology category only —
  * no brands or logos are shown until approved assets are supplied.
  */
-export default function TechnologyPartners() {
+export default function TechnologyPartners({ partners }: Pick<SiteContent, "partners">) {
   return (
     <RevealSection id="partners" aria-labelledby="partners-title" className="relative bg-ink-2 py-28 sm:py-36 lg:py-44">
       <div className="shell">

@@ -1,8 +1,9 @@
-import { brand, contact, navigation, social } from "@/data/site";
+import { navigation } from "@/data/site";
+import type { SiteContent } from "@/lib/content";
 import BackToTop from "./BackToTop";
 import Emphasis from "./Emphasis";
 
-export default function Footer() {
+export default function Footer({ brand, contact, social }: Pick<SiteContent, "brand" | "contact" | "social">) {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-ink pt-24 sm:pt-32">
       <div className="shell">

@@ -1,11 +1,12 @@
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowRight } from "lucide-react";
-import { introduction } from "@/data/site";
+import type { SiteContent } from "@/lib/content";
 import RevealSection from "./RevealSection";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
 
-export default function BrandIntroduction() {
+export default function BrandIntroduction({ introduction }: Pick<SiteContent, "introduction">) {
   return (
     <RevealSection id="about" aria-labelledby="about-title" className="relative overflow-hidden bg-ink py-28 sm:py-36 lg:py-48">
       <div className="shell">
@@ -21,10 +22,9 @@ export default function BrandIntroduction() {
               <div data-reveal-inner className="absolute inset-0">
                 <div data-parallax="10" className="absolute -inset-y-[6%] inset-x-0">
                   <Image
-                    src={introduction.primaryImage.src}
+                    {...imageSource(introduction.primaryImage)}
                     alt={introduction.primaryImage.alt}
                     fill
-                    placeholder="blur"
                     sizes="(min-width: 1024px) 45vw, 85vw"
                     className="object-cover"
                   />
@@ -37,10 +37,9 @@ export default function BrandIntroduction() {
             >
               <div data-reveal-inner className="absolute inset-0">
                 <Image
-                  src={introduction.detailImage.src}
+                  {...imageSource(introduction.detailImage)}
                   alt={introduction.detailImage.alt}
                   fill
-                  placeholder="blur"
                   sizes="(min-width: 1024px) 20vw, 40vw"
                   className="object-cover"
                 />

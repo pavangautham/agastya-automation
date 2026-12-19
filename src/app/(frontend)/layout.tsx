@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
-import { brand, themePreview } from "@/data/site";
+import { getSiteContent } from "@/lib/content";
 import { themeBootScript } from "@/lib/theme";
 import { plainText } from "@/lib/text";
 
@@ -20,20 +20,24 @@ const manrope = Manrope({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: `${brand.name} — ${plainText(brand.tagline)}`,
-  description: brand.description,
-  // PROTOTYPE: keep the client-approval preview out of search engines.
-  // Remove (or set index: true) for the public launch.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { brand } = await getSiteContent();
+  return {
+    title: `${brand.name} — ${plainText(brand.tagline)}`,
+    description: brand.description,
+    // PREVIEW: keep the site out of search engines until launch.
+    // Remove (or set index: true) for the public launch.
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0B0B0A",
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { themePreview } = await getSiteContent();
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
       <head>

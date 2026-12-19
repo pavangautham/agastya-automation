@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { MessageCircle } from "lucide-react";
-import { whatsapp } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 
 /** Floating WhatsApp shortcut — appears once the visitor leaves the hero. */
 export default function WhatsAppButton() {
+  const { whatsapp } = useSiteContent();
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setVisible(y > window.innerHeight * 0.8));

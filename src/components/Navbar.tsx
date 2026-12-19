@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { brand, navigation } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
+import { navigation } from "@/data/site";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useContact } from "./ContactProvider";
 import MobileMenu from "./MobileMenu";
@@ -11,6 +12,7 @@ import ThemeSwitch from "./ThemeSwitch";
 const SECTION_IDS = ["home", "about", "solutions", "projects", "approach", "audience", "partners", "contact"];
 
 export default function Navbar() {
+  const { brand } = useSiteContent();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);

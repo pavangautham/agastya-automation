@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowUpRight } from "lucide-react";
-import { projects, projectsIntro, type Project } from "@/data/projects";
+import { useSiteContent } from "./SiteContentProvider";
+import { type Project } from "@/data/projects";
 import RevealSection from "./RevealSection";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
@@ -29,6 +31,7 @@ function Meta({ project }: { project: Project }) {
 }
 
 export default function FeaturedProjects() {
+  const { projects, projectsIntro } = useSiteContent();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [lead, second, third] = projects;
 
@@ -61,6 +64,7 @@ export default function FeaturedProjects() {
         </div>
 
         {/* Lead project — cinematic, full width */}
+        {lead && (
         <article className="mt-20 lg:mt-28">
           <button
             type="button"
@@ -72,10 +76,9 @@ export default function FeaturedProjects() {
             <div data-reveal-image className="theme-dark relative aspect-[4/5] overflow-hidden sm:aspect-[16/10] lg:aspect-[21/10]">
               <div data-reveal-inner className="absolute inset-0">
                 <Image
-                  src={lead.image.src}
+                  {...imageSource(lead.image)}
                   alt={lead.image.alt}
                   fill
-                  placeholder="blur"
                   sizes="(min-width:1600px) 1500px, 100vw"
                   className="object-cover transition-transform duration-[2000ms] ease-[var(--ease-cine)] group-hover:scale-[1.05]"
                 />
@@ -102,10 +105,11 @@ export default function FeaturedProjects() {
             </div>
           </button>
         </article>
+        )}
 
         {/* Supporting projects — asymmetric pair with editorial captions */}
         <div className="mt-16 grid gap-16 sm:mt-24 lg:grid-cols-12 lg:gap-8">
-          {[second, third].map((project, i) => {
+          {[second, third].filter((p): p is Project => Boolean(p)).map((project, i) => {
             const idx = i + 1;
             const tall = i === 0;
             return (
@@ -126,10 +130,9 @@ export default function FeaturedProjects() {
                   >
                     <div data-reveal-inner className="absolute inset-0">
                       <Image
-                        src={project.image.src}
+                        {...imageSource(project.image)}
                         alt={project.image.alt}
                         fill
-                        placeholder="blur"
                         sizes="(min-width:1024px) 45vw, 100vw"
                         style={{ objectPosition: project.image.focus }}
                         className="object-cover transition-transform duration-[2000ms] ease-[var(--ease-cine)] group-hover:scale-[1.06]"

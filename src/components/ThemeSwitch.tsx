@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { getTheme, setTheme, subscribeTheme } from "@/lib/theme";
-import { themePreview } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 
 /**
  * Presentation-only toggle for comparing the Dark and Ivory themes with
@@ -10,6 +10,7 @@ import { themePreview } from "@/data/site";
  * `themePreview.showSwitch` in src/data/site.ts once a theme is chosen.
  */
 export default function ThemeSwitch({ withLabel = false }: { withLabel?: boolean }) {
+  const { themePreview } = useSiteContent();
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => themePreview.defaultTheme);
   if (!themePreview.showSwitch) return null;
 

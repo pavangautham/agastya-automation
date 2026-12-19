@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { brand, contact, navigation, social } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
+import { navigation } from "@/data/site";
 import { useDialog } from "@/hooks/useDialog";
 import { scrollToHash } from "@/lib/scroll";
 
@@ -20,6 +21,7 @@ export default function MobileMenu({
   onClose: () => void;
   onContact: () => void;
 }) {
+  const { brand, contact, social } = useSiteContent();
   const ref = useRef<HTMLDivElement>(null);
   useDialog(open, onClose, ref);
 

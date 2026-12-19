@@ -2,12 +2,14 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { approach } from "@/data/site";
+import { imageSource } from "@/lib/image";
+import { useSiteContent } from "./SiteContentProvider";
 import { applyReveals, gsap, MOTION_OK, useGSAP } from "@/lib/animations";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
 
 export default function Approach() {
+  const { approach } = useSiteContent();
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -79,10 +81,9 @@ export default function Approach() {
               <div data-reveal-inner className="absolute inset-0">
                 <div data-parallax="12" className="absolute -inset-y-[8%] inset-x-0">
                   <Image
-                    src={approach.image.src}
+                    {...imageSource(approach.image)}
                     alt={approach.image.alt}
                     fill
-                    placeholder="blur"
                     sizes="(min-width:1024px) 40vw, 100vw"
                     className="object-cover"
                   />

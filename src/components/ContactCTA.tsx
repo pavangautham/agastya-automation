@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { ArrowRight } from "lucide-react";
-import { contact, finalCta, whatsapp } from "@/data/site";
+import { useSiteContent } from "./SiteContentProvider";
 import RevealSection from "./RevealSection";
 import Emphasis from "./Emphasis";
 import { useContact } from "./ContactProvider";
 
 export default function ContactCTA() {
+  const { contact, finalCta, whatsapp } = useSiteContent();
   const { open } = useContact();
 
   return (
@@ -20,10 +22,9 @@ export default function ContactCTA() {
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div data-parallax="16" className="grain absolute -inset-y-[10%] inset-x-0">
           <Image
-            src={finalCta.image.src}
+            {...imageSource(finalCta.image)}
             alt={finalCta.image.alt}
             fill
-            placeholder="blur"
             sizes="100vw"
             className="object-cover object-[50%_65%]"
           />

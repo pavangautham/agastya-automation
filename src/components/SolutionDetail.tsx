@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { imageSource } from "@/lib/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { solutions } from "@/data/solutions";
+import { useSiteContent } from "./SiteContentProvider";
 import { useContact } from "./ContactProvider";
 import Overlay, { cineEase } from "./Overlay";
 
@@ -17,6 +18,7 @@ export default function SolutionDetail({
   onChange: (i: number) => void;
   onClose: () => void;
 }) {
+  const { solutions } = useSiteContent();
   const { open: openContact } = useContact();
   // Keep the last solution rendered while the overlay animates out.
   const [shown, setShown] = useState(index);
@@ -43,10 +45,9 @@ export default function SolutionDetail({
                 transition={{ duration: 1.2, ease: cineEase }}
               >
                 <Image
-                  src={solution.image.src}
+                  {...imageSource(solution.image)}
                   alt={solution.image.alt}
                   fill
-                  placeholder="blur"
                   sizes="(min-width:1024px) 58vw, 100vw"
                   className="object-cover"
                 />
