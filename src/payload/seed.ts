@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { Payload } from "payload";
 import { images, type ImageAsset } from "@/data/images";
@@ -5,7 +6,13 @@ import * as site from "@/data/site";
 import { solutions, solutionsIntro } from "@/data/solutions";
 import { projects, projectsIntro } from "@/data/projects";
 
-const context = { skipRevalidate: true };
+/**
+ * A fresh context object for every write. Plugins add flags to the context
+ * (the Blob storage plugin sets "skipCloudStorage" during its own update), so
+ * sharing one object across writes made later uploads skip storage entirely.
+ */
+const ctx = () => ({ skipRevalidate: true });
+const STARTER_DIR = () => path.resolve(process.cwd(), "src/assets/images");
 const rows = (list: string[]) => list.map((text) => ({ text }));
 
 /**
@@ -25,9 +32,9 @@ export async function seed(payload: Payload) {
     const [fx, fy] = (img.focus ?? "50% 50%").split(" ").map((v) => parseFloat(v));
     const doc = await payload.create({
       collection: "media",
-      context,
+      context: ctx(),
       data: { alt: img.alt, focalX: fx, focalY: fy },
-      filePath: path.resolve(process.cwd(), "src/assets/images", img.file),
+      filePath: path.join(STARTER_DIR(), img.file),
     });
     mediaIds.set(img.file, doc.id);
     return doc.id;
@@ -37,7 +44,7 @@ export async function seed(payload: Payload) {
   for (const s of solutions) {
     await payload.create({
       collection: "solutions",
-      context,
+      context: ctx(),
       data: {
         title: s.title,
         slug: s.id,
@@ -52,7 +59,7 @@ export async function seed(payload: Payload) {
   for (const p of projects) {
     await payload.create({
       collection: "projects",
-      context,
+      context: ctx(),
       data: {
         title: p.title,
         slug: p.id,
@@ -69,7 +76,7 @@ export async function seed(payload: Payload) {
 
   await payload.updateGlobal({
     slug: "site-settings",
-    context,
+    context: ctx(),
     data: {
       name: site.brand.name,
       tagline: site.brand.tagline,
@@ -134,4 +141,46 @@ export async function seed(payload: Payload) {
   });
 
   return { seeded: true, media: mediaIds.size, solutions: solutions.length, projects: projects.length };
+}
+
+/** Starter photos whose CMS entry exists but whose file is missing from storage. */
+async function missingStarterPhotos(payload: Payload) {
+  const starterFiles = new Set(Object.values(images).map((img) => img.file).filter(Boolean) as string[]);
+  const { docs } = await payload.find({ collection: "media", limit: 200, depth: 0 });
+  const missing: { id: number; filename: string }[] = [];
+  for (const doc of docs) {
+    if (!doc.filename || !starterFiles.has(doc.filename) || !doc.url) continue;
+    let exists: boolean;
+    if (/^https?:/.test(doc.url)) {
+      const res = await fetch(doc.url, { method: "HEAD", cache: "no-store" }).catch(() => null);
+      exists = Boolean(res?.ok);
+    } else {
+      exists = fs.existsSync(path.resolve(process.cwd(), "media", doc.filename));
+    }
+    if (!exists) missing.push({ id: doc.id, filename: doc.filename });
+  }
+  return missing;
+}
+
+/** For the dashboard card: is the CMS empty, and are any starter photos missing? */
+export async function starterStatus(payload: Payload) {
+  const { totalDocs } = await payload.count({ collection: "solutions" });
+  const missing = totalDocs > 0 ? await missingStarterPhotos(payload) : [];
+  return { empty: totalDocs === 0, missingPhotos: missing.length };
+}
+
+/** Re-uploads any starter photo whose file is missing, keeping its CMS entry. */
+export async function repairStarterPhotos(payload: Payload) {
+  const missing = await missingStarterPhotos(payload);
+  for (const { id, filename } of missing) {
+    await payload.update({
+      collection: "media",
+      id,
+      data: {},
+      filePath: path.join(STARTER_DIR(), filename),
+      overwriteExistingFiles: true,
+      context: { skipRevalidate: false },
+    });
+  }
+  return { repaired: missing.length };
 }

@@ -62,7 +62,20 @@ export default buildConfig({
   ],
   endpoints: [
     {
-      // Loads the prototype's text and photos into an empty CMS. Admins only.
+      // Dashboard card status: is the CMS empty, are starter photos missing?
+      path: "/seed",
+      method: "get",
+      handler: async (req) => {
+        if ((req.user as { role?: string } | null)?.role !== "admin") {
+          return Response.json({ error: "Admins only." }, { status: 403 });
+        }
+        const { starterStatus } = await import("./payload/seed");
+        return Response.json(await starterStatus(req.payload));
+      },
+    },
+    {
+      // Loads the prototype's text and photos into an empty CMS, or re-uploads
+      // starter photos whose files are missing from storage. Admins only.
       path: "/seed",
       method: "post",
       handler: async (req) => {
@@ -70,9 +83,10 @@ export default buildConfig({
           return Response.json({ error: "Only admins can load starter content." }, { status: 403 });
         }
         try {
-          const { seed } = await import("./payload/seed");
+          const { seed, repairStarterPhotos } = await import("./payload/seed");
           const result = await seed(req.payload);
-          return Response.json(result);
+          if (result.seeded) return Response.json(result);
+          return Response.json({ ...result, ...(await repairStarterPhotos(req.payload)) });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           req.payload.logger.error({ err: error, msg: "Starter content failed" });
