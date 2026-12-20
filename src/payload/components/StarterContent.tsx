@@ -30,8 +30,14 @@ export function StarterContent() {
     setState("loading");
     try {
       const res = await fetch("/api/seed", { method: "POST", credentials: "include" });
-      const json = (await res.json()) as { seeded?: boolean; reason?: string; error?: string };
-      if (!res.ok) throw new Error(json.error || "Request failed");
+      const text = await res.text();
+      let json: { seeded?: boolean; reason?: string; error?: string } = {};
+      try {
+        json = JSON.parse(text);
+      } catch {
+        /* not JSON, e.g. a platform timeout page */
+      }
+      if (!res.ok) throw new Error(json.error || `Request failed (${res.status}): ${text.slice(0, 200)}`);
       setMessage(json.seeded ? "Starter content loaded. Refresh to see it." : json.reason || "Nothing to do.");
       setState("done");
     } catch (e) {

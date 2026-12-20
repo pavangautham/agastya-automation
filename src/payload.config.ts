@@ -69,9 +69,15 @@ export default buildConfig({
         if ((req.user as { role?: string } | null)?.role !== "admin") {
           return Response.json({ error: "Only admins can load starter content." }, { status: 403 });
         }
-        const { seed } = await import("./payload/seed");
-        const result = await seed(req.payload);
-        return Response.json(result);
+        try {
+          const { seed } = await import("./payload/seed");
+          const result = await seed(req.payload);
+          return Response.json(result);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          req.payload.logger.error({ err: error, msg: "Starter content failed" });
+          return Response.json({ error: `Starter content failed: ${message}` }, { status: 500 });
+        }
       },
     },
   ],
