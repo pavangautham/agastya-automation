@@ -33,6 +33,7 @@ export default function ContactPanel({
   const [touched, setTouched] = useState<Partial<Record<keyof Fields, boolean>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
   const [sendError, setSendError] = useState("");
+  const [demoOnly, setDemoOnly] = useState(false);
   const honeypotRef = useRef<HTMLInputElement>(null);
 
   useDialog(isOpen, onClose, panelRef);
@@ -67,6 +68,7 @@ export default function ContactPanel({
     setSendError("");
     const result = await submitEnquiry({ ...fields, website: honeypotRef.current?.value ?? "" });
     if (result.ok) {
+      setDemoOnly(Boolean(result.demo));
       setStatus("success");
       return;
     }
@@ -321,8 +323,15 @@ export default function ContactPanel({
                       <em className="text-bronze">{fields.name.split(" ")[0]}.</em>
                     </h2>
                     <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-stone">
-                      We&apos;ve received your enquiry. The {brand.name} team will be in touch with you soon.
+                      {demoOnly
+                        ? "Your details passed validation. Once the website is connected, this enquiry will be delivered to the team."
+                        : `We've received your enquiry. The ${brand.name} team will be in touch with you soon.`}
                     </p>
+                    {demoOnly && (
+                      <p className="mt-6 inline-flex w-fit items-center gap-2 border border-line px-3 py-2 text-[11px] uppercase tracking-[0.2em] text-stone">
+                        Demo only · No message was sent
+                      </p>
+                    )}
                     <div className="mt-12 flex flex-wrap gap-6">
                       <button type="button" onClick={reset} className="link-line text-[14px] text-bone">
                         Send another enquiry

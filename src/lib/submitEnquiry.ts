@@ -4,7 +4,9 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { validateEnquiry, type EnquiryErrors, type EnquiryFields } from "./enquiry";
 
-export type EnquiryResult = { ok: true } | { ok: false; errors?: EnquiryErrors; message?: string };
+export type EnquiryResult =
+  | { ok: true; demo?: boolean }
+  | { ok: false; errors?: EnquiryErrors; message?: string };
 
 /**
  * Saves a website enquiry in the CMS (Enquiries). `website` is a hidden
@@ -25,6 +27,10 @@ export async function submitEnquiry(input: EnquiryFields & { website?: string })
 
   const errors = validateEnquiry(fields);
   if (Object.keys(errors).length) return { ok: false, errors };
+
+  // CMS not set up on this deployment yet (no PAYLOAD_SECRET): keep the
+  // prototype's demo behaviour instead of showing visitors an error.
+  if (!process.env.PAYLOAD_SECRET) return { ok: true, demo: true };
 
   try {
     const payload = await getPayload({ config });
