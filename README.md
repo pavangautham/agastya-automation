@@ -41,12 +41,26 @@ or unreachable, the site falls back to the prototype content in `src/data/`.
 - `src/lib/submitEnquiry.ts`: contact form server action
 - `src/data/`: prototype content, used as starter content and fallback
 
-## Before going live
+## Production (Vercel)
 
-- **Database:** set `DATABASE_URL` to a PostgreSQL URL (e.g. Neon) and generate
-  migrations (`npx payload migrate:create`). SQLite is for local development only.
-- **Media storage:** uploads are saved to `./media` locally. On Vercel, add a
-  storage adapter such as `@payloadcms/storage-vercel-blob`.
+Set in Vercel → Project → Settings → Environment Variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | PostgreSQL URL (added automatically when a Neon database is connected) |
+| `BLOB_READ_WRITE_TOKEN` | Added automatically when a Vercel Blob store is connected |
+| `PAYLOAD_SECRET` | Long random string (`openssl rand -hex 32`) |
+
+- `npm run build` applies database migrations first when `DATABASE_URL` is PostgreSQL.
+- After changing collections or fields, create a migration against a PostgreSQL
+  database (`npm run migrate:create <name>`) and commit `src/migrations/`.
+- Uploads go straight from the browser to Vercel Blob, so large photos and
+  videos are fine. Locally (no Blob token) they are saved in `./media`.
+- Until `PAYLOAD_SECRET` is set, the site shows the prototype content and the
+  contact form stays in demo mode.
+
+## Still to do before launch
+
 - **Email:** enquiries are saved in the admin but not yet emailed (see the TODO
   in `src/lib/submitEnquiry.ts`).
 - **Search engines:** remove the `robots` noindex in `src/app/(frontend)/layout.tsx`.

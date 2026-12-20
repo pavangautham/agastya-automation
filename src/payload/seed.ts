@@ -1,11 +1,9 @@
 import path from "node:path";
-import { revalidateTag } from "next/cache";
 import type { Payload } from "payload";
 import { images, type ImageAsset } from "@/data/images";
 import * as site from "@/data/site";
 import { solutions, solutionsIntro } from "@/data/solutions";
 import { projects, projectsIntro } from "@/data/projects";
-import { CMS_TAG } from "./revalidate";
 
 const context = { skipRevalidate: true };
 const rows = (list: string[]) => list.map((text) => ({ text }));
@@ -86,9 +84,9 @@ export async function seed(payload: Payload) {
   });
 
   const { hero, introduction, approach, audience, partners, finalCta } = site;
+  // Saved last and without skipRevalidate: its hook refreshes the live site.
   await payload.updateGlobal({
     slug: "homepage",
-    context,
     data: {
       hero: {
         eyebrow: hero.eyebrow,
@@ -135,10 +133,5 @@ export async function seed(payload: Payload) {
     },
   });
 
-  try {
-    revalidateTag(CMS_TAG, { expire: 0 });
-  } catch {
-    /* outside a request */
-  }
   return { seeded: true, media: mediaIds.size, solutions: solutions.length, projects: projects.length };
 }

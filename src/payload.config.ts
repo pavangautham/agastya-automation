@@ -4,6 +4,7 @@ import { buildConfig } from "payload";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import sharp from "sharp";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
@@ -41,6 +42,24 @@ export default buildConfig({
   sharp,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   graphQL: { disable: true },
+  plugins: [
+    // Production: photos and videos go to Vercel Blob (Vercel's file storage).
+    // Without BLOB_READ_WRITE_TOKEN (local development) they stay in ./media.
+    vercelBlobStorage({
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      // Same database columns whether or not Blob is enabled, so one set of
+      // migrations works everywhere.
+      alwaysInsertFields: true,
+      // Upload straight from the browser to Blob: avoids Vercel's 4.5 MB
+      // request limit, so full-size photos and videos can be uploaded.
+      clientUploads: true,
+      collections: {
+        // Serve files from Blob's CDN URL directly (media is public anyway).
+        media: { disablePayloadAccessControl: true },
+      },
+    }),
+  ],
   endpoints: [
     {
       // Loads the prototype's text and photos into an empty CMS. Admins only.
