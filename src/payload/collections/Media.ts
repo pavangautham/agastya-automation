@@ -26,9 +26,17 @@ export const Media: CollectionConfig = {
       // Tiny blurred preview shown while the full photo loads.
       async ({ data, req }) => {
         const file = req.file;
-        if (file?.data && file.mimetype?.startsWith("image/")) {
-          const tiny = await sharp(file.data).resize(16).jpeg({ quality: 50 }).toBuffer();
+        if (!file || !file.mimetype?.startsWith("image/")) return data;
+        // Browser uploads to Blob (production) arrive as a temp file with an
+        // empty buffer; server-side uploads arrive in memory.
+        const input = file.data?.length ? file.data : file.tempFilePath;
+        if (!input) return data;
+        try {
+          const tiny = await sharp(input).resize(16).jpeg({ quality: 50 }).toBuffer();
           data.blurDataURL = `data:image/jpeg;base64,${tiny.toString("base64")}`;
+        } catch (error) {
+          // A missing preview must never block the upload itself.
+          req.payload.logger.warn({ err: error, msg: "Could not create blur preview" });
         }
         return data;
       },
