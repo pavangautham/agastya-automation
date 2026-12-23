@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { EmailLink } from "./ContactLinks";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useSiteContent } from "./SiteContentProvider";
@@ -99,7 +100,7 @@ export default function MobileMenu({
               <div className="flex items-end justify-between border-t border-line pt-6 text-[12px] text-stone">
                 <div className="space-y-1">
                   <p className="eyebrow !text-[10px] text-bone/70">{brand.name}</p>
-                  <p>{contact.email}</p>
+                  <p><EmailLink value={contact.email} /></p>
                 </div>
                 <div className="flex gap-5">
                   {social.map((s) => (

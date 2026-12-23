@@ -1,6 +1,7 @@
 import { navigation } from "@/data/site";
 import type { SiteContent } from "@/lib/content";
 import BackToTop from "./BackToTop";
+import { EmailLink, PhoneLinks } from "./ContactLinks";
 import Emphasis from "./Emphasis";
 
 export default function Footer({ brand, contact, social }: Pick<SiteContent, "brand" | "contact" | "social">) {
@@ -8,14 +9,14 @@ export default function Footer({ brand, contact, social }: Pick<SiteContent, "br
     <footer className="relative overflow-hidden border-t border-line bg-ink pt-24 sm:pt-32">
       <div className="shell">
         <div className="grid gap-14 sm:grid-cols-3 lg:grid-cols-12">
-          <div className="sm:col-span-3 lg:col-span-5">
+          <div className="sm:col-span-3 lg:col-span-4">
             <p className="font-serif text-2xl font-medium tracking-[0.42em]">{brand.name}</p>
             <p className="display mt-8 max-w-sm text-[2.25rem] leading-[1.08] text-bone/90 sm:text-[2.75rem]">
               <Emphasis text={brand.tagline} />
             </p>
           </div>
 
-          <nav aria-label="Footer" className="lg:col-span-2 lg:col-start-7">
+          <nav aria-label="Footer" className="lg:col-span-2 lg:col-start-6">
             <p className="eyebrow !text-[10px]">Navigate</p>
             <ul className="mt-6 space-y-3">
               {navigation.map((item) => (
@@ -28,11 +29,11 @@ export default function Footer({ brand, contact, social }: Pick<SiteContent, "br
             </ul>
           </nav>
 
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <p className="eyebrow !text-[10px]">Contact</p>
             <ul className="mt-6 space-y-3 text-[15px] text-bone/60">
-              <li>{contact.phone}</li>
-              <li>{contact.email}</li>
+              <li><PhoneLinks value={contact.phone} /></li>
+              <li><EmailLink value={contact.email} /></li>
               <li>{contact.address}</li>
               <li className="pt-2 text-[13px] text-stone/70">{contact.hours}</li>
             </ul>
@@ -68,7 +69,7 @@ export default function Footer({ brand, contact, social }: Pick<SiteContent, "br
       <div className="shell">
         <div className="flex flex-col-reverse items-start justify-between gap-6 border-t border-line pb-28 pt-8 text-[12px] text-stone/70 sm:flex-row sm:items-center sm:pb-8 sm:pr-24">
           <p>
-            © {brand.name}. Design prototype — imagery and project content are placeholders.
+            © {brand.fullName}. Design prototype — imagery and project content are placeholders.
           </p>
           <BackToTop />
         </div>

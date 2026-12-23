@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { EmailLink, PhoneLinks } from "./ContactLinks";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Check, X } from "lucide-react";
 import { useSiteContent } from "./SiteContentProvider";
@@ -346,8 +347,8 @@ export default function ContactPanel({
             </div>
 
             <div className="grid gap-1 border-t border-line px-6 py-6 text-[12px] text-stone sm:px-12">
-              <span>{contact.phone}</span>
-              <span>{contact.email}</span>
+              <span><PhoneLinks value={contact.phone} /></span>
+              <span><EmailLink value={contact.email} /></span>
               <span>{contact.address}</span>
             </div>
           </motion.div>

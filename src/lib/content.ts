@@ -121,12 +121,10 @@ async function loadFromCms(): Promise<SiteContent | null> {
 
   return {
     themePreview: { defaultTheme: settings.defaultTheme ?? "dark", showSwitch: settings.showThemeSwitch ?? true },
-    brand: { name: settings.name, tagline: settings.tagline, description: settings.description },
+    brand: { ...site.brand, name: settings.name, tagline: settings.tagline, description: settings.description },
     contact: {
       phone: settings.contact.phone,
-      phoneHref: settings.contact.phoneHref ?? "",
       email: settings.contact.email,
-      emailHref: settings.contact.emailHref ?? "",
       address: settings.contact.address,
       hours: settings.contact.hours ?? "",
     },

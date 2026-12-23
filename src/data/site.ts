@@ -6,7 +6,7 @@
  *  copy for the smaller homepage sections live here.
  *
  *  Anything marked PLACEHOLDER must be confirmed by Agastya
- *  before launch. Nothing here is real contact information.
+ *  before launch.
  * ─────────────────────────────────────────────────────────────
  */
 import { images, type ImageAsset } from "./images";
@@ -28,7 +28,10 @@ export const themePreview: { defaultTheme: "dark" | "light"; showSwitch: boolean
  * render as the italic bronze phrase (see src/lib/text.ts).
  */
 export const brand = {
+  /** Wordmark, as shown in the navigation and footer. */
   name: "AGASTYA",
+  /** Full business name, confirmed by the client. Page title and copyright line. */
+  fullName: "Agastya Audioz And Automation",
   tagline: "Intelligent Spaces. *Exceptional Experiences.*",
   description:
     "AGASTYA is a premium smart living and integrated technology solutions company that transforms residential and commercial spaces through thoughtfully designed automation, audio-visual integration and intelligent control systems.",
@@ -45,13 +48,11 @@ export const navigation: NavItem[] = [
   { label: "Contact", href: "#contact" },
 ];
 
-/** PLACEHOLDER — replace with confirmed details. */
+/** Confirmed by the client. Separate several phone numbers with "/". */
 export const contact = {
-  phone: "Phone number to be confirmed",
-  phoneHref: "", // e.g. "tel:+910000000000" — left empty until confirmed
-  email: "Email address to be confirmed",
-  emailHref: "", // e.g. "mailto:hello@example.com"
-  address: "Office address to be confirmed",
+  phone: "81976 55888 / 81978 41793",
+  email: "agastyaaudioz@gmail.com",
+  address: "No 27/1/18, 2nd Floor, S Square Arcade, Malathalli, Nagarbhavi Ring Road, Bangalore 560072",
   hours: "Consultations by appointment",
 };
 

@@ -639,15 +639,12 @@ export interface SiteSetting {
    */
   description: string;
   contact: {
-    phone: string;
     /**
-     * e.g. tel:+919876543210. Leave empty to show the phone as plain text.
+     * Separate several numbers with a slash, e.g. 98765 43210 / 98765 43211. Visitors can tap each one to call.
      */
+    phone: string;
     phoneHref?: string | null;
     email: string;
-    /**
-     * e.g. mailto:hello@agastya.in
-     */
     emailHref?: string | null;
     address: string;
     hours?: string | null;

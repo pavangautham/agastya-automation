@@ -23,7 +23,7 @@ const manrope = Manrope({
 export async function generateMetadata(): Promise<Metadata> {
   const { brand } = await getSiteContent();
   return {
-    title: `${brand.name} — ${plainText(brand.tagline)}`,
+    title: `${brand.fullName} — ${plainText(brand.tagline)}`,
     description: brand.description,
     // PREVIEW: keep the site out of search engines until launch.
     // Remove (or set index: true) for the public launch.

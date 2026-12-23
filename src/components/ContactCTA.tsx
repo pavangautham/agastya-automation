@@ -5,6 +5,7 @@ import { imageSource } from "@/lib/image";
 import { ArrowRight } from "lucide-react";
 import { useSiteContent } from "./SiteContentProvider";
 import RevealSection from "./RevealSection";
+import { EmailLink, PhoneLinks } from "./ContactLinks";
 import Emphasis from "./Emphasis";
 import { useContact } from "./ContactProvider";
 
@@ -72,11 +73,11 @@ export default function ContactCTA() {
 
         <dl data-reveal className="mx-auto mt-24 grid max-w-4xl gap-6 border-t border-white/15 pt-8 text-left sm:grid-cols-3">
           {[
-            ["Call", contact.phone],
-            ["Write", contact.email],
+            ["Call", <PhoneLinks key="call" value={contact.phone} />],
+            ["Write", <EmailLink key="write" value={contact.email} />],
             ["Visit", contact.address],
           ].map(([k, v]) => (
-            <div key={k}>
+            <div key={k as string}>
               <dt className="eyebrow !text-[10px]">{k}</dt>
               <dd className="mt-2 text-[14px] text-bone/70">{v}</dd>
             </div>

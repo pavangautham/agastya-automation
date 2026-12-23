@@ -34,10 +34,11 @@ export const SiteSettings: GlobalConfig = {
               name: "contact",
               type: "group",
               fields: [
-                { name: "phone", label: "Phone (as displayed)", type: "text", required: true },
-                { name: "phoneHref", label: "Phone link", type: "text", admin: { description: "e.g. tel:+919876543210. Leave empty to show the phone as plain text." } },
-                { name: "email", label: "Email (as displayed)", type: "text", required: true },
-                { name: "emailHref", label: "Email link", type: "text", admin: { description: "e.g. mailto:hello@agastya.in" } },
+                { name: "phone", label: "Phone", type: "text", required: true, admin: { description: "Separate several numbers with a slash, e.g. 98765 43210 / 98765 43211. Visitors can tap each one to call." } },
+                // Unused: links are made from the phone and email above. Kept to avoid a migration.
+                { name: "phoneHref", type: "text", admin: { hidden: true } },
+                { name: "email", label: "Email", type: "text", required: true },
+                { name: "emailHref", type: "text", admin: { hidden: true } },
                 { name: "address", label: "Office address", type: "textarea", required: true },
                 { name: "hours", label: "Hours / availability", type: "text" },
               ],
