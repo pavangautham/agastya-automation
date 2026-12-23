@@ -50,6 +50,10 @@ Set in Vercel → Project → Settings → Environment Variables:
 | `DATABASE_URL` | PostgreSQL URL (added automatically when a Neon database is connected) |
 | `BLOB_READ_WRITE_TOKEN` | Added automatically when a Vercel Blob store is connected |
 | `PAYLOAD_SECRET` | Long random string (`openssl rand -hex 32`) |
+| `SMTP_USER` | Gmail address that sends the website's emails |
+| `SMTP_PASS` | Google app password for that address (not its normal password) |
+| `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM` | Only for a mail service other than Gmail |
+| `ENQUIRY_TO` | Optional: send enquiries here instead of the email in Site settings |
 
 - `npm run build` applies database migrations first when `DATABASE_URL` is PostgreSQL.
 - After changing collections or fields, create a migration against a PostgreSQL
@@ -61,6 +65,5 @@ Set in Vercel → Project → Settings → Environment Variables:
 
 ## Still to do before launch
 
-- **Email:** enquiries are saved in the admin but not yet emailed (see the TODO
-  in `src/lib/submitEnquiry.ts`).
+- **Email:** move from Gmail to an address on the client's own domain.
 - **Search engines:** remove the `robots` noindex in `src/app/(frontend)/layout.tsx`.

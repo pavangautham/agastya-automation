@@ -6,6 +6,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import sharp from "sharp";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 
+import { emailAdapter } from "./payload/email";
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
 import { Solutions } from "./payload/collections/Solutions";
@@ -39,6 +40,7 @@ export default buildConfig({
   collections: [Solutions, Projects, Media, Enquiries, Users],
   globals: [Homepage, SiteSettings],
   db,
+  email: emailAdapter,
   sharp,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   graphQL: { disable: true },

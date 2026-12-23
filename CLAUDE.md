@@ -26,7 +26,7 @@ npm run migrate:create <name>  # needs a PostgreSQL DATABASE_URL; commit src/mig
 
 - **Pushing `main` redeploys https://agastya-automation.vercel.app, the site the client is reviewing.** Verify locally (tsc, lint, build) before pushing, and say when a push will redeploy.
 - GitHub: `pavangautham/agastya-automation`. Vercel project: `agastya-automation` (Hobby plan).
-- Production env vars (set in Vercel, never committed): `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `PAYLOAD_SECRET`.
+- Production env vars (set in Vercel, never committed): `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `PAYLOAD_SECRET`, `SMTP_USER` and `SMTP_PASS` (email).
 - Regions: Neon database in Singapore, Blob store in Mumbai, functions pinned to `sin1` in `vercel.json`. Don't remove that: with functions in `iad1`, admin saves timed out.
 - The Blob store must be **Public**; Payload's Vercel Blob adapter doesn't support private stores.
 - The site stays `noindex` (`robots` in `src/app/(frontend)/layout.tsx`) until launch on the client's own domain.
@@ -44,7 +44,7 @@ npm run migrate:create <name>  # needs a PostgreSQL DATABASE_URL; commit src/mig
 - `src/lib/content.ts`: `getSiteContent()` reads the CMS (`"use cache"`, tag `cms`) and maps it to the shapes components use. If the CMS is empty or unavailable, it falls back to the prototype content in `src/data/*`, so the site always renders.
 - CMS hooks (`src/payload/revalidate.ts`) expire the `cms` tag on every save, so edits appear immediately.
 - Client components read content via `useSiteContent()` (`SiteContentProvider`); server components (`BrandIntroduction`, `Footer`, `TechnologyPartners`) get props from `page.tsx`.
-- Contact form → `src/lib/submitEnquiry.ts` server action → `enquiries` collection. Honeypot field `website`. Without `PAYLOAD_SECRET` it returns a demo success instead of erroring. Emailing the team (Resend) is not built yet.
+- Contact form → `src/lib/submitEnquiry.ts` server action → `enquiries` collection. Honeypot field `website`. Without `PAYLOAD_SECRET` it returns a demo success instead of erroring. The team is then emailed (`src/payload/email.ts`) over SMTP if `SMTP_USER` and `SMTP_PASS` are set; a mail failure never affects the visitor.
 - Starter content: `POST /api/seed` (admin only) loads `src/data/*` and `src/assets/images/*` into an empty CMS, or re-uploads starter photos missing from storage; `GET /api/seed` reports status for the dashboard card.
 
 ## Conventions

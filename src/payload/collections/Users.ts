@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { adminOnly, adminOnlyField } from "../access";
+import { resetPasswordEmail } from "../email";
 import { keepLastAdmin, keepLastAdminRole } from "../guards";
 
 /**
@@ -11,7 +12,12 @@ import { keepLastAdmin, keepLastAdminRole } from "../guards";
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "User", plural: "Users" },
-  auth: true,
+  auth: {
+    forgotPassword: {
+      generateEmailSubject: () => "Reset your website admin password",
+      generateEmailHTML: (args) => resetPasswordEmail(args?.token ?? ""),
+    },
+  },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "email", "role"],
