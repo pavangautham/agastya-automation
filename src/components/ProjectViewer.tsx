@@ -9,6 +9,8 @@ import { useSiteContent } from "./SiteContentProvider";
 import { useContact } from "./ContactProvider";
 import Overlay, { cineEase } from "./Overlay";
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default function ProjectViewer({
   index,
   onChange,
@@ -58,7 +60,6 @@ export default function ProjectViewer({
                     alt={project.image.alt}
                     fill
                     sizes="100vw"
-                    style={{ objectPosition: project.image.focus }}
                     className="object-cover"
                   />
                 </motion.div>
@@ -68,7 +69,7 @@ export default function ProjectViewer({
 
             <div className="shell absolute inset-x-0 bottom-0 flex items-end justify-between pb-6">
               <p className="font-serif text-lg italic text-bone/80" aria-live="polite">
-                <span className="text-bronze">0{shown + 1}</span> / 0{projects.length}
+                <span className="text-bronze">{pad(shown + 1)}</span> / {pad(projects.length)}
               </p>
               <div className="flex gap-3">
                 <button
@@ -109,13 +110,15 @@ export default function ProjectViewer({
                   <h2 className="display mt-5 text-[clamp(2.5rem,5vw,4.75rem)]">{project.title}</h2>
                 </div>
                 <div className="lg:col-span-4 lg:col-start-9">
-                  <p className="inline-flex items-center gap-2 border border-bronze/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-bronze">
-                    Demo content · to be replaced
-                  </p>
-                  <p className="mt-5 text-[15px] leading-[1.85] text-stone">{project.summary}</p>
+                  {project.isDemo && (
+                    <p className="mb-5 inline-flex items-center gap-2 border border-bronze/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-bronze">
+                      Demo content · to be replaced
+                    </p>
+                  )}
+                  <p className="text-[15px] leading-[1.85] text-stone">{project.summary}</p>
                   <ul className="mt-6 flex flex-wrap gap-2">
-                    {project.scope.map((s) => (
-                      <li key={s} className="rounded-full border border-line px-3 py-1.5 text-[12px] text-bone/80">
+                    {project.scope.map((s, i) => (
+                      <li key={i} className="rounded-full border border-line px-3 py-1.5 text-[12px] text-bone/80">
                         {s}
                       </li>
                     ))}

@@ -2,6 +2,7 @@ import path from "node:path";
 import sharp from "sharp";
 import type { CollectionConfig } from "payload";
 import { publicRead, signedIn } from "../access";
+import { keepMediaInUse } from "../guards";
 import { revalidateAfterChange, revalidateAfterDelete } from "../revalidate";
 
 /**
@@ -12,12 +13,18 @@ import { revalidateAfterChange, revalidateAfterDelete } from "../revalidate";
 export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "Media", plural: "Media" },
-  admin: { group: "Content", defaultColumns: ["filename", "alt", "updatedAt"] },
+  admin: {
+    group: "Content",
+    defaultColumns: ["filename", "alt", "updatedAt"],
+    description:
+      "Photos: JPG, PNG, WebP or AVIF. Videos: MP4 or WebM. iPhone HEIC photos and MOV videos do not work in most browsers: export them as JPG or MP4 first.",
+  },
   access: { read: publicRead, create: signedIn, update: signedIn, delete: signedIn },
   upload: {
     // Local disk in development. Production needs cloud storage (see README).
     staticDir: path.resolve(process.cwd(), "media"),
-    mimeTypes: ["image/*", "video/mp4", "video/webm"],
+    // Only formats every browser and the image optimiser can show (not HEIC).
+    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "video/mp4", "video/webm"],
     focalPoint: true,
     crop: false,
   },
@@ -32,7 +39,7 @@ export const Media: CollectionConfig = {
         const input = file.data?.length ? file.data : file.tempFilePath;
         if (!input) return data;
         try {
-          const tiny = await sharp(input).resize(16).jpeg({ quality: 50 }).toBuffer();
+          const tiny = await sharp(input).rotate().resize(16).jpeg({ quality: 50 }).toBuffer();
           data.blurDataURL = `data:image/jpeg;base64,${tiny.toString("base64")}`;
         } catch (error) {
           // A missing preview must never block the upload itself.
@@ -41,6 +48,7 @@ export const Media: CollectionConfig = {
         return data;
       },
     ],
+    beforeDelete: [keepMediaInUse],
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
   },

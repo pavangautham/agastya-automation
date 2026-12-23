@@ -23,12 +23,17 @@ const LAYOUT = [
   { tile: "lg:col-span-7 lg:col-start-6 lg:mt-40", frame: "aspect-[4/5] sm:aspect-[4/3]", sizes: "(min-width:1024px) 58vw, 100vw" },
 ];
 
+/** Beyond the four the design was drawn for: plain, evenly spaced pairs. */
+const EXTRA_LAYOUT = { tile: "lg:col-span-6 lg:mt-24", frame: "aspect-[4/5] sm:aspect-[5/4]", sizes: "(min-width:1024px) 50vw, 100vw" };
+
 function SolutionTile({
   solution,
+  total,
   layout,
   onOpen,
 }: {
   solution: Solution;
+  total: number;
   layout: (typeof LAYOUT)[number];
   onOpen: () => void;
 }) {
@@ -59,7 +64,7 @@ function SolutionTile({
           <div className="absolute inset-x-0 top-0 flex items-start justify-between p-6 sm:p-8">
             <span className="font-serif text-xl italic text-bone/90">
               {solution.number}
-              <span className="ml-1 font-sans text-[10px] not-italic tracking-[0.2em] text-bone/40">/ 04</span>
+              <span className="ml-1 font-sans text-[10px] not-italic tracking-[0.2em] text-bone/40">/ {String(total).padStart(2, "0")}</span>
             </span>
             <span className="grid size-12 place-items-center rounded-full border border-white/25 text-bone backdrop-blur-sm transition-all duration-700 ease-[var(--ease-cine)] group-hover:rotate-45 group-hover:border-bronze group-hover:bg-bronze group-hover:text-ink">
               <ArrowUpRight size={18} strokeWidth={1.25} />
@@ -112,7 +117,7 @@ export default function Solutions() {
 
         <div className="mt-20 grid gap-6 sm:gap-8 lg:mt-28 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-0">
           {solutions.map((s, i) => (
-            <SolutionTile key={s.id} solution={s} layout={LAYOUT[i % LAYOUT.length]} onOpen={() => setOpenIndex(i)} />
+            <SolutionTile key={s.id} solution={s} total={solutions.length} layout={LAYOUT[i] ?? EXTRA_LAYOUT} onOpen={() => setOpenIndex(i)} />
           ))}
         </div>
       </div>

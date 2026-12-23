@@ -139,9 +139,6 @@ export interface Solution {
   id: number;
   _order?: string | null;
   title: string;
-  /**
-   * Short id used in links, e.g. residential
-   */
   slug: string;
   /**
    * One sentence shown on the homepage tile.
@@ -162,6 +159,8 @@ export interface Solution {
   createdAt: string;
 }
 /**
+ * Photos: JPG, PNG, WebP or AVIF. Videos: MP4 or WebM. iPhone HEIC photos and MOV videos do not work in most browsers: export them as JPG or MP4 first.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -196,9 +195,6 @@ export interface Project {
   id: number;
   _order?: string | null;
   title: string;
-  /**
-   * Short id used in links, e.g. modern-residence
-   */
   slug: string;
   category: 'Residential' | 'Commercial' | 'Home Theatre';
   location: string;
@@ -211,7 +207,7 @@ export interface Project {
     | null;
   image: number | Media;
   /**
-   * Show on the homepage.
+   * Show on the homepage. Other projects still appear under View all projects.
    */
   featured?: boolean | null;
   /**

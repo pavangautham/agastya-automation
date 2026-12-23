@@ -38,7 +38,7 @@ export default async function Home() {
           <TechnologyPartners partners={content.partners} />
           <ContactCTA />
         </main>
-        <Footer brand={content.brand} contact={content.contact} social={content.social} />
+        <Footer brand={content.brand} contact={content.contact} social={content.social} showDemoNote={content.projects.some((p) => p.isDemo)} />
         <WhatsAppButton />
       </ContactProvider>
     </SiteContentProvider>

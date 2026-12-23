@@ -53,6 +53,9 @@ npm run migrate:create <name>  # needs a PostgreSQL DATABASE_URL; commit src/mig
 - Images go through `imageSource()` (`src/lib/image.ts`), which handles static imports and CMS URLs, blur previews and focal points (`object-position`).
 - Theme: CSS variables in `globals.css`; `[data-theme="light"]` is Ivory. Wrap photographic areas in `.theme-dark` so they stay dark in both themes.
 - Roles: the first user is always Admin; Admins manage users, Editors manage content.
+- The admin is used by non-technical people. Validate hand-typed fields with a plain-language message (`src/payload/validate.ts`), and refuse destructive actions with an explanation (`src/payload/guards.ts`: photos in use, the last Admin).
+- Slugs are hidden and generated from the title (`slug()` in `src/payload/fields.ts`).
+- Placeholder labels must follow the content: "Demo project" and the footer note show only for `isDemo` projects, "Logo placeholder" only for slots named "Partner Brand".
 - Content placeholders (contact details, partners, demo projects) must not be replaced with invented real-world data. Use what the client supplies.
 
 ## Gotchas

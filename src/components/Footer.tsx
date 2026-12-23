@@ -4,7 +4,12 @@ import BackToTop from "./BackToTop";
 import { EmailLink, PhoneLinks } from "./ContactLinks";
 import Emphasis from "./Emphasis";
 
-export default function Footer({ brand, contact, social }: Pick<SiteContent, "brand" | "contact" | "social">) {
+type Props = Pick<SiteContent, "brand" | "contact" | "social"> & {
+  /** Notes that the site still shows demo projects. */
+  showDemoNote: boolean;
+};
+
+export default function Footer({ brand, contact, social, showDemoNote }: Props) {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-ink pt-24 sm:pt-32">
       <div className="shell">
@@ -69,7 +74,7 @@ export default function Footer({ brand, contact, social }: Pick<SiteContent, "br
       <div className="shell">
         <div className="flex flex-col-reverse items-start justify-between gap-6 border-t border-line pb-28 pt-8 text-[12px] text-stone/70 sm:flex-row sm:items-center sm:pb-8 sm:pr-24">
           <p>
-            © {brand.fullName}. Design prototype — imagery and project content are placeholders.
+            © {brand.fullName}.{showDemoNote && " Design prototype — imagery and project content are placeholders."}
           </p>
           <BackToTop />
         </div>

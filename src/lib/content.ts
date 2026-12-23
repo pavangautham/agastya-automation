@@ -33,8 +33,10 @@ export type SiteContent = {
   solutionsIntro: typeof fallbackSolutionsIntro;
   solutions: Solution[];
   projectsIntro: typeof fallbackProjectsIntro;
-  /** Featured projects first (the homepage shows the first three). */
+  /** Featured projects first. */
   projects: Project[];
+  /** How many of them are featured (the homepage shows up to three). */
+  featuredCount: number;
   approach: typeof site.approach;
   audience: typeof site.audience;
   partners: typeof site.partners;
@@ -56,6 +58,7 @@ export const fallbackContent: SiteContent = {
   solutions: fallbackSolutions,
   projectsIntro: fallbackProjectsIntro,
   projects: fallbackProjects,
+  featuredCount: fallbackProjects.length,
   approach: site.approach,
   audience: site.audience,
   partners: site.partners,
@@ -71,7 +74,11 @@ function toImage(media: number | Media | null | undefined, fallback: ImageAsset)
     width: media.width ?? undefined,
     height: media.height ?? undefined,
     blurDataURL: media.blurDataURL ?? undefined,
-    focus: media.focalX != null && media.focalY != null ? `${media.focalX}% ${media.focalY}%` : undefined,
+    // 50/50 is the default, meaning nobody chose a point: keep the design's own crop.
+    focus:
+      media.focalX != null && media.focalY != null && (media.focalX !== 50 || media.focalY !== 50)
+        ? `${media.focalX}% ${media.focalY}%`
+        : undefined,
   };
 }
 
@@ -87,7 +94,7 @@ async function loadFromCms(): Promise<SiteContent | null> {
   ]);
 
   // Not set up yet (no starter content loaded): use the prototype content.
-  if (solutionDocs.totalDocs === 0 || !home.hero?.eyebrow || !settings.name) return null;
+  if (!home.hero?.eyebrow || !settings.name) return null;
 
   const fb = fallbackContent;
   const fbImg = site.hero.image;
@@ -162,6 +169,7 @@ async function loadFromCms(): Promise<SiteContent | null> {
       viewerCta: h.projectsIntro.viewerCta,
     },
     projects,
+    featuredCount: mapped.filter((p) => p.featured).length,
     approach: {
       eyebrow: h.approach.eyebrow,
       heading: h.approach.heading,
@@ -172,7 +180,7 @@ async function loadFromCms(): Promise<SiteContent | null> {
       eyebrow: h.audience.eyebrow,
       heading: h.audience.heading,
       cta: h.audience.cta,
-      groups: (h.audience.groups ?? []).map((g, i) => ({
+      groups: !h.audience.groups?.length ? fb.audience.groups : h.audience.groups.map((g, i) => ({
         title: g.title,
         body: g.body,
         image: toImage(g.image, fb.audience.groups[i % fb.audience.groups.length].image),
@@ -196,11 +204,14 @@ async function loadFromCms(): Promise<SiteContent | null> {
 
 export async function getSiteContent(): Promise<SiteContent> {
   "use cache";
-  cacheLife("max");
   cacheTag(CMS_TAG);
   try {
-    return (await loadFromCms()) ?? fallbackContent;
+    const content = (await loadFromCms()) ?? fallbackContent;
+    cacheLife("max");
+    return content;
   } catch (error) {
+    // Retry soon: a brief database hiccup must not leave old text up for good.
+    cacheLife({ stale: 30, revalidate: 60, expire: 3600 });
     const reason = error instanceof Error ? error.message : String(error);
     console.warn(`[content] CMS not available (${reason}); showing the prototype content.`);
     return fallbackContent;

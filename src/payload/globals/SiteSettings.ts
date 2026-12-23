@@ -2,6 +2,7 @@ import type { GlobalConfig } from "payload";
 import { publicRead, signedIn } from "../access";
 import { EMPHASIS_HINT, textList } from "../fields";
 import { revalidateGlobal } from "../revalidate";
+import { addHttps, validEmail, validUrl, validWhatsapp } from "../validate";
 
 /** Brand, contact details, WhatsApp, social links and theme. */
 export const SiteSettings: GlobalConfig = {
@@ -37,7 +38,7 @@ export const SiteSettings: GlobalConfig = {
                 { name: "phone", label: "Phone", type: "text", required: true, admin: { description: "Separate several numbers with a slash, e.g. 98765 43210 / 98765 43211. Visitors can tap each one to call." } },
                 // Unused: links are made from the phone and email above. Kept to avoid a migration.
                 { name: "phoneHref", type: "text", admin: { hidden: true } },
-                { name: "email", label: "Email", type: "text", required: true },
+                { name: "email", label: "Email", type: "text", required: true, validate: validEmail },
                 { name: "emailHref", type: "text", admin: { hidden: true } },
                 { name: "address", label: "Office address", type: "textarea", required: true },
                 { name: "hours", label: "Hours / availability", type: "text" },
@@ -48,7 +49,7 @@ export const SiteSettings: GlobalConfig = {
               label: "WhatsApp",
               type: "group",
               fields: [
-                { name: "number", type: "text", required: true, admin: { description: "With country code, e.g. 918197655888. 91 is added automatically to 10-digit numbers." } },
+                { name: "number", type: "text", required: true, validate: validWhatsapp, admin: { description: "With country code, e.g. 918197655888. 91 is added automatically to 10-digit numbers." } },
                 { name: "message", label: "Pre-filled message", type: "text" },
               ],
             },
@@ -58,7 +59,7 @@ export const SiteSettings: GlobalConfig = {
               type: "array",
               fields: [
                 { name: "label", type: "text", required: true },
-                { name: "href", label: "URL", type: "text", required: true },
+                { name: "href", label: "Link", type: "text", required: true, validate: validUrl, hooks: { beforeValidate: [addHttps] } },
               ],
             },
             {

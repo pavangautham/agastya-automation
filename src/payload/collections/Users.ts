@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { adminOnly, adminOnlyField } from "../access";
+import { keepLastAdmin, keepLastAdminRole } from "../guards";
 
 /**
  * Admin-panel accounts (2–3 people at Agastya).
@@ -29,7 +30,9 @@ export const Users: CollectionConfig = {
     },
   },
   hooks: {
+    beforeDelete: [keepLastAdmin],
     beforeChange: [
+      keepLastAdminRole,
       async ({ data, operation, req }) => {
         if (operation === "create") {
           const { totalDocs } = await req.payload.count({ collection: "users", req });

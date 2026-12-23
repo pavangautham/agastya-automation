@@ -31,9 +31,9 @@ function Meta({ project }: { project: Project }) {
 }
 
 export default function FeaturedProjects() {
-  const { projects, projectsIntro } = useSiteContent();
+  const { projects, featuredCount, projectsIntro } = useSiteContent();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [lead, second, third] = projects;
+  const [lead, second, third] = projects.slice(0, Math.min(3, featuredCount));
 
   return (
     <RevealSection id="projects" aria-labelledby="projects-title" className="relative bg-ink py-28 sm:py-36 lg:py-44">
@@ -49,7 +49,7 @@ export default function FeaturedProjects() {
             <p data-reveal className="text-[15px] leading-[1.85] text-stone">
               {projectsIntro.body}
             </p>
-            <button
+            {projects.length > 0 && <button
               data-reveal
               type="button"
               onClick={() => setOpenIndex(0)}
@@ -59,7 +59,7 @@ export default function FeaturedProjects() {
               <span className="grid size-10 place-items-center rounded-full border border-line transition-all duration-500 group-hover:border-bronze group-hover:bg-bronze group-hover:text-ink">
                 <ArrowUpRight size={15} strokeWidth={1.5} />
               </span>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -84,9 +84,11 @@ export default function FeaturedProjects() {
                 />
               </div>
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
-              <div className="absolute left-6 top-6 sm:left-10 sm:top-10">
-                <DemoTag />
-              </div>
+              {lead.isDemo && (
+                <div className="absolute left-6 top-6 sm:left-10 sm:top-10">
+                  <DemoTag />
+                </div>
+              )}
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10 lg:p-14">
                 <div>
                   <span className="font-serif text-xl italic text-bronze">01</span>
@@ -134,14 +136,15 @@ export default function FeaturedProjects() {
                         alt={project.image.alt}
                         fill
                         sizes="(min-width:1024px) 45vw, 100vw"
-                        style={{ objectPosition: project.image.focus }}
                         className="object-cover transition-transform duration-[2000ms] ease-[var(--ease-cine)] group-hover:scale-[1.06]"
                       />
                     </div>
                     <div aria-hidden className="absolute inset-0 bg-ink/10 transition-colors duration-700 group-hover:bg-ink/30" />
-                    <div className="absolute left-5 top-5 sm:left-7 sm:top-7">
-                      <DemoTag />
-                    </div>
+                    {project.isDemo && (
+                      <div className="absolute left-5 top-5 sm:left-7 sm:top-7">
+                        <DemoTag />
+                      </div>
+                    )}
                     <span className="absolute bottom-6 right-6 grid size-14 translate-y-3 place-items-center rounded-full bg-bone text-ink opacity-0 transition-all duration-700 ease-[var(--ease-cine)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       <ArrowUpRight size={18} strokeWidth={1.25} />
                     </span>

@@ -16,12 +16,23 @@ const STARTER_DIR = () => path.resolve(process.cwd(), "src/assets/images");
 const rows = (list: string[]) => list.map((text) => ({ text }));
 
 /**
+ * Never set up. Checks the homepage too: an editor who deletes every solution
+ * must not be offered a button that overwrites the rest of the content.
+ */
+async function isEmpty(payload: Payload) {
+  const [{ totalDocs }, homepage] = await Promise.all([
+    payload.count({ collection: "solutions" }),
+    payload.findGlobal({ slug: "homepage", depth: 0 }),
+  ]);
+  return totalDocs === 0 && !homepage.hero?.eyebrow;
+}
+
+/**
  * Copies the prototype content (src/data/*) and photos (src/assets/images)
  * into an empty CMS. Does nothing if content already exists.
  */
 export async function seed(payload: Payload) {
-  const existing = await payload.count({ collection: "solutions" });
-  if (existing.totalDocs > 0) return { seeded: false, reason: "Content already exists." };
+  if (!(await isEmpty(payload))) return { seeded: false, reason: "Content already exists." };
 
   // Upload each photo once and remember its media id.
   const mediaIds = new Map<string, number>();
@@ -164,9 +175,9 @@ async function missingStarterPhotos(payload: Payload) {
 
 /** For the dashboard card: is the CMS empty, and are any starter photos missing? */
 export async function starterStatus(payload: Payload) {
-  const { totalDocs } = await payload.count({ collection: "solutions" });
-  const missing = totalDocs > 0 ? await missingStarterPhotos(payload) : [];
-  return { empty: totalDocs === 0, missingPhotos: missing.length };
+  const empty = await isEmpty(payload);
+  const missing = empty ? [] : await missingStarterPhotos(payload);
+  return { empty, missingPhotos: missing.length };
 }
 
 /** Re-uploads any starter photo whose file is missing, keeping its CMS entry. */

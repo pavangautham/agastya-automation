@@ -30,7 +30,7 @@ export default function Audience() {
               {audience.groups.map((g, i) => {
                 const isActive = i === active;
                 return (
-                  <li key={g.title} data-reveal className="border-b border-line">
+                  <li key={i} data-reveal className="border-b border-line">
                     <button
                       type="button"
                       onMouseEnter={() => setActive(i)}
@@ -99,7 +99,7 @@ export default function Audience() {
                 <div data-reveal-inner className="absolute inset-0">
                   {audience.groups.map((g, i) => (
                     <Image
-                      key={g.title}
+                      key={i}
                       {...imageSource(g.image)}
                       alt={i === active ? g.image.alt : ""}
                       aria-hidden={i !== active}

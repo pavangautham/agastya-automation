@@ -8,6 +8,9 @@ import { applyReveals, gsap, MOTION_OK, useGSAP } from "@/lib/animations";
 import SectionIndex from "./SectionIndex";
 import Emphasis from "./Emphasis";
 
+/** One row on desktop however many steps there are (the CMS allows up to six). */
+const COLUMNS: Record<number, string> = { 3: "lg:grid-cols-3", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" };
+
 export default function Approach() {
   const { approach } = useSiteContent();
   const root = useRef<HTMLElement>(null);
@@ -104,7 +107,7 @@ export default function Approach() {
             />
           </div>
 
-          <ol className="grid gap-14 lg:grid-cols-4 lg:gap-10">
+          <ol className={`grid gap-14 lg:gap-10 ${COLUMNS[approach.steps.length] ?? "lg:grid-cols-4"}`}>
             {approach.steps.map((step) => (
               <li
                 key={step.number}

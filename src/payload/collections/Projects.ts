@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publicRead, signedIn } from "../access";
-import { image, textList } from "../fields";
+import { image, slug, textList } from "../fields";
 import { revalidateAfterChange, revalidateAfterDelete } from "../revalidate";
 
 export const Projects: CollectionConfig = {
@@ -18,14 +18,7 @@ export const Projects: CollectionConfig = {
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   fields: [
     { name: "title", type: "text", required: true },
-    {
-      name: "slug",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-      admin: { position: "sidebar", description: "Short id used in links, e.g. modern-residence" },
-    },
+    slug("projects"),
     {
       name: "category",
       type: "select",
@@ -40,7 +33,7 @@ export const Projects: CollectionConfig = {
       name: "featured",
       type: "checkbox",
       defaultValue: true,
-      admin: { position: "sidebar", description: "Show on the homepage." },
+      admin: { position: "sidebar", description: "Show on the homepage. Other projects still appear under View all projects." },
     },
     {
       name: "isDemo",

@@ -67,8 +67,8 @@ export default function BrandIntroduction({ introduction }: Pick<SiteContent, "i
               <p data-reveal className="text-lg leading-relaxed text-bone/90 sm:text-xl">
                 {introduction.paragraphs[0]}
               </p>
-              {introduction.paragraphs.slice(1).map((p) => (
-                <p key={p} data-reveal className="max-w-lg">
+              {introduction.paragraphs.slice(1).map((p, i) => (
+                <p key={i} data-reveal className="max-w-lg">
                   {p}
                 </p>
               ))}

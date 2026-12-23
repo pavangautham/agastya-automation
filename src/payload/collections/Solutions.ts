@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publicRead, signedIn } from "../access";
-import { image, textList } from "../fields";
+import { image, slug, textList } from "../fields";
 import { revalidateAfterChange, revalidateAfterDelete } from "../revalidate";
 
 export const Solutions: CollectionConfig = {
@@ -17,14 +17,7 @@ export const Solutions: CollectionConfig = {
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   fields: [
     { name: "title", type: "text", required: true },
-    {
-      name: "slug",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-      admin: { position: "sidebar", description: "Short id used in links, e.g. residential" },
-    },
+    slug("solutions"),
     { name: "summary", type: "textarea", required: true, admin: { description: "One sentence shown on the homepage tile." } },
     { name: "detail", type: "textarea", required: true, admin: { description: "Longer text shown when the tile is opened." } },
     textList("capabilities", "Capabilities"),

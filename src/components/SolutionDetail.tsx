@@ -79,7 +79,7 @@ export default function SolutionDetail({
                 <ul className="mt-10 border-t border-line">
                   {solution.capabilities.map((c, i) => (
                     <li
-                      key={c}
+                      key={i}
                       className="flex items-center justify-between border-b border-line py-4 text-[14px] text-bone/85"
                     >
                       {c}
