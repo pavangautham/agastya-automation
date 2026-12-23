@@ -1,6 +1,6 @@
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import type { Payload } from "payload";
-import { brand } from "@/data/site";
+import { brand } from "@/data/brand";
 import type { EnquiryFields } from "@/lib/enquiry";
 
 /**

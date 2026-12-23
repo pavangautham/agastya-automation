@@ -61,6 +61,7 @@ npm run migrate:create <name>  # needs a PostgreSQL DATABASE_URL; commit src/mig
 ## Gotchas
 
 - When writing through Payload's Local API in a loop, pass a **fresh `context` object** per call. The Blob plugin mutates `context` (`skipCloudStorage`), and a shared object made later uploads silently skip storage.
+- Nothing imported by `src/payload.config.ts` may import images or CSS, even indirectly (`src/data/site.ts` does): the Payload CLI runs migrations on every deploy and cannot load them. A local `npm run build` skips that step, so also run `npm run generate:types` before pushing CMS changes. (`seed.ts` is safe: it is loaded lazily.)
 - `instant = false` and `await connection()` in the Payload admin files silence Cache Components "Blocking Route" dev errors; the admin must render per request.
 - In the in-app browser pane, a hidden pane throttles `requestAnimationFrame`, so GSAP entrance animations can look stuck. That's not a site bug.
 - A `cz-shortcut-listen` hydration warning comes from the ColorZilla browser extension, not the code.
