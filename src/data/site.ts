@@ -62,7 +62,7 @@ export const contact = {
  * button and the final call to action: https://wa.me/<number>.
  */
 export const whatsapp = {
-  number: "919741735682",
+  number: "918197655888",
   message: "Hello Agastya, I'd like to discuss a project.",
 };
 
