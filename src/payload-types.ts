@@ -651,7 +651,7 @@ export interface SiteSetting {
   };
   whatsapp: {
     /**
-     * Digits only with country code, e.g. 919741735682
+     * With country code, e.g. 918197655888. 91 is added automatically to 10-digit numbers.
      */
     number: string;
     message?: string | null;

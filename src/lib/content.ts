@@ -19,6 +19,7 @@ import * as site from "@/data/site";
 import { solutions as fallbackSolutions, solutionsIntro as fallbackSolutionsIntro, type Solution } from "@/data/solutions";
 import { projects as fallbackProjects, projectsIntro as fallbackProjectsIntro, type Project } from "@/data/projects";
 import { CMS_TAG } from "@/payload/revalidate";
+import { whatsappNumber } from "./phone";
 
 export type SiteContent = {
   themePreview: typeof site.themePreview;
@@ -128,7 +129,7 @@ async function loadFromCms(): Promise<SiteContent | null> {
       address: settings.contact.address,
       hours: settings.contact.hours ?? "",
     },
-    whatsapp: { number: settings.whatsapp.number, message: settings.whatsapp.message ?? "" },
+    whatsapp: { number: whatsappNumber(settings.whatsapp.number), message: settings.whatsapp.message ?? "" },
     social: (settings.social ?? []).map(({ label, href }) => ({ label, href })),
     enquiryTopics: texts(settings.enquiryTopics).length ? texts(settings.enquiryTopics) : fb.enquiryTopics,
     hero: {

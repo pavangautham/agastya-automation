@@ -48,7 +48,7 @@ export const SiteSettings: GlobalConfig = {
               label: "WhatsApp",
               type: "group",
               fields: [
-                { name: "number", type: "text", required: true, admin: { description: "Digits only with country code, e.g. 918197655888" } },
+                { name: "number", type: "text", required: true, admin: { description: "With country code, e.g. 918197655888. 91 is added automatically to 10-digit numbers." } },
                 { name: "message", label: "Pre-filled message", type: "text" },
               ],
             },
